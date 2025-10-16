@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CarePlus Portal — Modern Healthcare Demo</title>
+  <style>
+    :root{
+      --bg: #0e1a2b;
+      --bg-2: #14243b;
+      --card: #162a45;
+      --primary: #2ad1a3;
+      --primary-2: #18a57f;
+      --accent: #4aa3ff;
+      --text: #ffffff;
+      --muted: #c7d1e0;
+      --red: #ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --gap: 16px;
+      --gap-lg: 28px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% 0%, #152745 0%, var(--bg) 50%), linear-gradient(160deg, var(--bg-2), var(--bg));
+      color:var(--text);
+      line-height:1.5;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+    header.hero{
+      padding:56px 0 24px;
+      display:grid;
+      gap:var(--gap);
+      grid-template-columns: 1.2fr .8fr;
+      align-items:center;
+    }
+    @media (max-width:900px){ header.hero{grid-template-columns:1fr; padding-top:32px;} }
+    .badge{display:inline-flex; align-items:center; gap:8px; background:rgba(42,209,163,.15); color:var(--primary); padding:6px 12px; border-radius:999px; font-weight:700; border:1px solid rgba(42,209,163,.35)}
+    h1{font-size:40px; margin:12px 0 10px; letter-spacing:.3px}
+    p.lead{color:var(--muted); margin:0 0 16px; font-size:18px}
+    .cta-row{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px}
+    .btn{
+      background:linear-gradient(135deg, var(--primary), var(--primary-2));
+      color:#06221a; font-weight:800; border:none; padding:12px 18px; border-radius:999px; cursor:pointer;
+      box-shadow: var(--shadow); transition:.2s;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn.secondary{background:rgba(255,255,255,.08); color:var(--text); border:1px solid rgba(255,255,255,.15)}
+    .grid{
+      display:grid; gap:var(--gap); margin-top:var(--gap-lg);
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .card h3{margin:0 0 8px}
+    .kicker{color:var(--accent); font-weight:700; font-size:13px; letter-spacing:.4px; text-transform:uppercase}
+    /* Chat */
+    .chat-wrap{
+      display:grid; gap:var(--gap); grid-template-columns: 1.2fr .8fr; margin-top:var(--gap-lg);
+    }
+    @media (max-width:1000px){ .chat-wrap{grid-template-columns:1fr} }
+    .chat-box{height:360px; overflow:auto; padding:16px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:var(--radius)}
+    .bubble{
+      max-width:72%; padding:10px 14px; margin:8px 0; border-radius:14px; box-shadow: 0 6px 16px rgba(0,0,0,.25);
+      display:inline-block; white-space:pre-wrap;
+    }
+    .bubble.user{ background:linear-gradient(135deg, #4aa3ff, #307ee8); color:#091422; border-top-right-radius:4px; }
+    .bubble.doc{ background:linear-gradient(135deg, #22ce9c, #179e78); color:#06221a; border-top-left-radius:4px; }
+    .row{display:flex; gap:8px; align-items:flex-end}
+    .row.user{justify-content:flex-end}
+    .avatar{
+      width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:800;
+      box-shadow:0 6px 16px rgba(0,0,0,.25); background:#20314d; border:1px solid rgba(255,255,255,.12)
+    }
+    .avatar.doc{background:#0f2b24}
+    .chat-input{ display:flex; gap:10px; margin-top:12px }
+    .chat-input input{
+      flex:1; background:rgba(255,255,255,.07); color:var(--text); border:1px solid rgba(255,255,255,.18);
+      border-radius:999px; padding:12px 14px; outline:none;
+    }
+    /* Reminders */
+    .reminders{margin-top:var(--gap-lg)}
+    .rem-list{display:grid; gap:var(--gap); grid-template-columns: repeat(3, 1fr)}
+    @media (max-width:1000px){ .rem-list{grid-template-columns:1fr} }
+    .rem-card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      padding:16px; box-shadow: var(--shadow);
+    }
+    .rem-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+    .rem-when{font-weight:800; color:#e6f7ff}
+    .rem-type{font-size:12px; color:var(--muted)}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    .chip{border:1px solid rgba(255,255,255,.18); padding:6px 10px; border-radius:999px; font-size:13px; background:rgba(255,255,255,.06)}
+    .rem-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .btn.small{padding:8px 12px; font-weight:700}
+    .btn.gray{background:rgba(255,255,255,.06); color:#fff; border:1px solid rgba(255,255,255,.15)}
+    footer{margin:64px 0 24px; color:var(--muted); text-align:center; font-size:14px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <span class="badge">CarePlus Portal · Patient-first</span>
+        <h1>Modern Healthcare. Clear Answers. Smart Reminders.</h1>
+        <p class="lead">
+          A clean, calming patient portal demo featuring a modern chat with your care team,
+          and a smart reminder system with one-click calendar downloads.
+        </p>
+        <div class="cta-row">
+          <button class="btn" onclick="scrollToEl('#conversation')">Try Conversation</button>
+          <button class="btn secondary" onclick="scrollToEl('#reminders')">See Reminders</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kicker">Key Benefits</div>
+        <ul>
+          <li>Clear, trustworthy UI with accessible design</li>
+          <li>Doctor-style concise answers, easy to skim</li>
+          <li>One-click calendar files for appointments/meds</li>
+          <li>Fully responsive, fast, no external libs</li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Features">
+      <div class="card">
+        <h3>Appointments</h3>
+        <p>Request, confirm, and add to calendar in a click. Dates are shown clearly to prevent confusion.</p>
+      </div>
+      <div class="card">
+        <h3>Secure Messaging</h3>
+        <p>Chat-style conversation with visual separation for patients and doctors, including example flows.</p>
+      </div>
+      <div class="card">
+        <h3>Smart Reminders</h3>
+        <p>Readable reminder cards with large date, type icons, snooze, and “Add to Calendar” (ICS).</p>
+      </div>
+    </section>
+
+    <!-- Conversation -->
+    <section id="conversation" class="chat-wrap" aria-label="Conversation demo">
+      <div>
+        <div class="kicker">Conversation</div>
+        <h2>Schedule with confidence</h2>
+        <div id="chatBox" class="chat-box" aria-live="polite" aria-label="Chat messages">
+        </div>
+        <div class="chat-input" aria-label="Type message">
+          <input id="chatInput" type="text" placeholder="Type your message, e.g., ‘Can I book next Tuesday morning?’" />
+          <button class="btn" id="sendBtn">Send</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kicker">What to expect</div>
+        <h3>Doctor-style responses</h3>
+        <ul>
+          <li>3–5 concise bullets, no jargon</li>
+          <li>Polite scope limits (health/appointments)</li>
+          <li>A short, context-specific closing question</li>
+        </ul>
+        <p class="muted">Note: This is a static demo. The chat logic simulates a doctor response client-side.</p>
+      </div>
+    </section>
+
+    <!-- Reminders -->
+    <section id="reminders" class="reminders" aria-label="Smart Reminder System">
+      <div class="kicker">Reminders</div>
+      <h2>Stay on top of care</h2>
+      <div class="rem-list" id="remList"></div>
+    </section>
+
+    <footer>© 2025 CarePlus Demo · Single-file UI/UX and ICS generator</footer>
+  </div>
+
+  <script>
+    function scrollToEl(sel){ document.querySelector(sel)?.scrollIntoView({behavior:'smooth', block:'start'}) }
+
+    // Conversation Demo
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const sampleThread = [
+      { role:'user', text:'Can I book an appointment for next Tuesday morning?' },
+      { role:'doc', text: bullets([
+        '10:00 AM next Tuesday is available.',
+        '30-minute visit for evaluation and plan.',
+        'Please arrive 10 minutes early for forms.',
+        'Bring a list of current medications.'
+      ]) + '\nWould you like me to confirm 10:00 AM?' }
+    ];
+
+    function bullets(arr){ return '• ' + arr.join('\\n• ') }
+
+    function addBubble(role, text){
+      const row = document.createElement('div');
+      row.className = 'row ' + (role==='user' ? 'user' : 'doc');
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar ' + (role==='user' ? '' : 'doc');
+      avatar.textContent = role==='user' ? 'U' : 'D';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + (role==='user' ? 'user' : 'doc');
+      bubble.textContent = text;
+      if (role==='user'){ row.appendChild(bubble); row.appendChild(avatar); }
+      else { row.appendChild(avatar); row.appendChild(bubble); }
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function doctorReply(userText){
+      const lower = userText.toLowerCase();
+      if(lower.includes('tuesday') || lower.includes('next week') || lower.includes('book')){
+        return bullets([
+          '10:00 AM Tuesday is available.',
+          '30-minute appointment reserved for you.',
+          'Arrive 10 minutes early for check-in.',
+          'Bring insurance and medication list.'
+        ]) + '\nShall I lock in 10:00 AM on Tuesday?';
+      }
+      if(lower.includes('medication') || lower.includes('dose')){
+        return bullets([
+          'Follow the label instructions exactly.',
+          'Take with water; avoid alcohol.',
+          'Note side effects and contact clinic if severe.',
+          'Use a daily reminder to stay consistent.'
+        ]) + '\nWould you like an example reminder added to your calendar?';
+      }
+      return bullets([
+        'Thanks for the details.',
+        'I can help with scheduling and reminders.',
+        'Let me know your preferred date/time.',
+        'I’ll keep answers short and clear.'
+      ]) + '\nWhat date or time works best for you?';
+    }
+
+    function sendMessage(){
+      const text = chatInput.value.trim();
+      if(!text) return;
+      addBubble('user', text);
+      chatInput.value = '';
+      setTimeout(()=>{ addBubble('doc', doctorReply(text)); }, 350);
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter') sendMessage() });
+
+    sampleThread.forEach(m => addBubble(m.role, m.text));
+
+    // Reminders + ICS
+    const remList = document.getElementById('remList');
+
+    const reminders = [
+      {
+        id: 'r1',
+        title: 'Follow-up with Dr. Lee',
+        start: nextWeekday(2, 10, 0),
+        durationMins: 30,
+        description: 'Follow-up consultation. Bring meds list.',
+        location: 'Clinic A — Room 203',
+        type: 'appointment'
+      },
+      {
+        id: 'r2',
+        title: 'Medication — Morning dose',
+        start: todayAt(8,0),
+        durationMins: 5,
+        description: 'Take with water before breakfast.',
+        location: 'Home',
+        type: 'medication'
+      },
+      {
+        id: 'r3',
+        title: 'Annual Check-up',
+        start: nextMonthSameDay(9, 0),
+        durationMins: 45,
+        description: 'Routine physical exam.',
+        location: 'Family Care Center',
+        type: 'checkup'
+      }
+    ];
+
+    function todayAt(h, m){ const d = new Date(); d.setHours(h,m,0,0); return d; }
+    function nextWeekday(targetDow, hour, minute){
+      const d = new Date();
+      const current = d.getDay();
+      let delta = (targetDow - current + 7) % 7;
+      if(delta === 0) delta = 7;
+      d.setDate(d.getDate() + delta);
+      d.setHours(hour, minute, 0, 0);
+      return d;
+    }
+    function nextMonthSameDay(hour, minute){
+      const d = new Date();
+      const day = d.getDate();
+      d.setMonth(d.getMonth() + 1);
+      d.setDate(Math.min(day, daysInMonth(d.getFullYear(), d.getMonth())));
+      d.setHours(hour, minute, 0, 0);
+      return d;
+    }
+    function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate() }
+
+    function formatLongDate(d){
+      return d.toLocaleString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+
+    function renderReminders(){
+      remList.innerHTML = '';
+      reminders.forEach(r=>{
+        const card = document.createElement('div');
+        card.className = 'rem-card';
+        card.innerHTML = `
+          <div class="rem-head">
+            <div>
+              <div class="rem-when">${formatLongDate(r.start)}</div>
+              <div class="rem-type">${iconFor(r.type)} ${r.type.charAt(0).toUpperCase()+r.type.slice(1)}</div>
+            </div>
+            <div class="chip">${r.location}</div>
+          </div>
+          <h3 style="margin:6px 0 6px">${r.title}</h3>
+          <div style="color:var(--muted)">${r.description}</div>
+          <div class="chips">
+            <span class="chip">Duration: ${r.durationMins} min</span>
+            <span class="chip">${r.start.toLocaleDateString()}</span>
+          </div>
+          <div class="rem-actions">
+            <button class="btn small" data-act="ics" data-id="${r.id}">Add to Calendar</button>
+            <button class="btn small gray" data-act="snooze" data-id="${r.id}">Snooze 1 hr</button>
+            <button class="btn small gray" data-act="done" data-id="${r.id}">Mark done</button>
+          </div>
+        `;
+        remList.appendChild(card);
+      });
+    }
+
+    function iconFor(type){
+      if(type==='appointment') return '📅';
+      if(type==='medication') return '💊';
+      if(type==='checkup') return '🩺';
+      return '🔔';
+    }
+
+    remList.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = btn.getAttribute('data-id');
+      const act = btn.getAttribute('data-act');
+      const r = reminders.find(x=>x.id===id);
+      if(!r) return;
+
+      if(act==='ics'){
+        const file = generateICS({
+          title: r.title,
+          start: r.start,
+          durationMins: r.durationMins,
+          description: r.description,
+          location: r.location
+        });
+        downloadBlob(file.blob, file.fileName);
+      } else if(act==='snooze'){
+        r.start = new Date(r.start.getTime() + 60*60*1000);
+        renderReminders();
+      } else if(act==='done'){
+        const idx = reminders.findIndex(x=>x.id===id);
+        reminders.splice(idx,1);
+        renderReminders();
+      }
+    });
+
+    function pad(n){ return String(n).padStart(2,'0') }
+    function toICSDateUTC(d){
+      return d.getUTCFullYear()
+        + pad(d.getUTCMonth()+1)
+        + pad(d.getUTCDate())
+        + 'T' + pad(d.getUTCHours())
+        + pad(d.getUTCMinutes())
+        + pad(d.getUTCSeconds()) + 'Z';
+    }
+
+    function generateICS({title, start, durationMins, description, location}){
+      const uid = 'careplus-' + Math.random().toString(36).slice(2) + '@demo.local';
+      const dtstamp = toICSDateUTC(new Date());
+      const dtstart = toICSDateUTC(start);
+      const dtend = toICSDateUTC(new Date(start.getTime() + durationMins*60000));
+      const ics =
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CarePlus Demo//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:${uid}
+DTSTAMP:${dtstamp}
+DTSTART:${dtstart}
+DTEND:${dtend}
+SUMMARY:${escapeICSText(title)}
+DESCRIPTION:${escapeICSText(description)}
+LOCATION:${escapeICSText(location)}
+END:VEVENT
+END:VCALENDAR`;
+      const blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
+      const fn = title.replace(/\s+/g,'_').slice(0,40) + '.ics';
+      return { blob, fileName: fn };
+    }
+
+    function escapeICSText(s=''){
+      return String(s).replace(/\n/g, '\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+    }
+
+    function downloadBlob(blob, fileName){
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }
+
+    function todayAt(h, m){ const d = new Date(); d.setHours(h,m,0,0); return d; }
+
+    renderReminders();
+  </script>
+</body>
+</html>

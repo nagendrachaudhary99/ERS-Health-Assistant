@@ -1,0 +1,16 @@
+{
+  "name": "tinyllama-medical-ar",
+  "version": "1.0.0",
+  "description": "Medical Assistant for Mentra Glass using TinyLlama",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.0.0-alpha.15",
+    "dotenv": "^17.2.2",
+    "express": "^4.18.2",
+    "multer": "^2.0.2",
+    "twilio": "^5.9.0"
+  }
+}
